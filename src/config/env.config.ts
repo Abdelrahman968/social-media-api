@@ -4,19 +4,21 @@ import { resolve } from "node:path";
 import { z } from "zod";
 
 enum Env {
-  development = "development",
-  production = "production",
+  DEV = "development",
+  PRODUCTION = "production",
+  TEST = "test",
 }
 
-const nodeEnv = process.env.NODE_ENV ?? Env.development;
+const nodeEnv = process.env.NODE_ENV ?? Env.DEV;
 
 if (!Object.values(Env).includes(nodeEnv as Env)) {
   throw new Error(`Invalid NODE_ENV: ${nodeEnv}`);
 }
 
 const envFiles = {
-  [Env.development]: ".env.development",
-  [Env.production]: ".env.production",
+  [Env.DEV]: ".env.development",
+  [Env.PRODUCTION]: ".env.production",
+  [Env.TEST]: ".env.test",
 } satisfies Record<Env, string>;
 
 const envFile = envFiles[nodeEnv as Env];
