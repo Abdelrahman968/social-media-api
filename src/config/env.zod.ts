@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { StringValue } from "ms";
 
 const portValidator = z.coerce
   .number({
@@ -14,6 +15,11 @@ const portValidator = z.coerce
   .min(1, "PORT must be greater than 0")
   .max(65535, "PORT must be less than 65536")
   .default(3000);
+
+const jwtExpiresInValidator = z
+  .string()
+  .regex(/^\d+(ms|s|m|h|d|w|y)$/, "Invalid JWT expiration format")
+  .transform((value) => value as StringValue);
 
 export const envSchema = z.object({
   NODE_ENV: z
@@ -38,4 +44,16 @@ export const envSchema = z.object({
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug"])
     .default("info"),
+
+  JWT_ACCESS_SECRET: z
+    .string()
+    .min(32, "JWT_ACCESS_SECRET must be at least 32 characters"),
+  JWT_REFRESH_SECRET: z
+    .string()
+    .min(32, "JWT_REFRESH_SECRET must be at least 32 characters"),
+  JWT_ACCESS_EXPIRES_IN: jwtExpiresInValidator.default("15m"),
+  JWT_REFRESH_EXPIRES_IN: jwtExpiresInValidator.default("7d"),
+  JWT_REFRESH_COOKIE_NAME: z.string().default("refreshToken"),
+  ISSUER_NAME: z.string().default("social-media-api"),
+  AUDIENCE_NAME: z.string().default("social-media-clients"),
 });
