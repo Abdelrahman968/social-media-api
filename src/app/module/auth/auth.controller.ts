@@ -1,13 +1,13 @@
 import { registerService } from "@/app/module/auth/auth.service.js";
-import type { NextFunction, Request, Response } from "express";
+import type { NextFunction, Request, RequestHandler, Response } from "express";
 
-export const registerController = async (
-  req: Request,
+export const registerController: RequestHandler = async (
+  _req: Request,
   res: Response,
   next: NextFunction,
 ) => {
   try {
-    const result = await registerService(req.validate?.body);
+    const result = await registerService(res.locals.validatedBody);
     res.status(201).json({
       message: "User created successfully",
       user: result,

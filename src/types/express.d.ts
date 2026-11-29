@@ -8,6 +8,9 @@ declare global {
         params?: any;
       };
     }
+    interface Response {
+      validateBody?: string;
+    }
   }
 }
 

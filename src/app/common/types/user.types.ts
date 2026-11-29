@@ -1,6 +1,3 @@
-import type { userRegisterSchema } from "@/app/module/auth/auth.zod.js";
-import type { z } from "zod";
-
 export enum Gender {
   MALE = "MALE",
   FEMALE = "FEMALE",
@@ -25,5 +22,3 @@ export interface IUser {
   role: Role;
   isActive: boolean;
 }
-
-export type CreateUserDTO = z.infer<typeof userRegisterSchema>["body"];
