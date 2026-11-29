@@ -26,7 +26,7 @@ class UserRepo extends BaseRepo<IUser> {
       throw new AppError(
         `${field} has been using by another user`,
         HttpStatus.CONFLICT,
-        ErrorCode.EMAIL_USERNAME_TAKEN,
+        ErrorCode.EMAIL_OR_USERNAME_TAKEN,
         [
           {
             solution: `Please try another ${field}`,
@@ -51,7 +51,7 @@ class UserRepo extends BaseRepo<IUser> {
       throw new AppError(
         `${field} has been using by another user`,
         HttpStatus.CONFLICT,
-        ErrorCode.EMAIL_USERNAME_TAKEN,
+        ErrorCode.EMAIL_OR_USERNAME_TAKEN,
         [
           {
             solution: `Please try another ${field}`,
