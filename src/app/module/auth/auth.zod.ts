@@ -1,4 +1,4 @@
-import { Gender } from "@/app/types/user.types.js";
+import { Gender } from "@/app/common/types/user.types.js";
 import { z } from "zod";
 
 export const userRegisterSchema = z.object({

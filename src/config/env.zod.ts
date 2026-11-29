@@ -32,4 +32,8 @@ export const envSchema = z.object({
   API_PREFIX: z.string().default("/api/v1"),
   MONGO_URI: z.url().default("mongodb://localhost:27017/"),
   MONGO_DB_NAME: z.string().default("social-media-app-dev"),
+
+  LOG_LEVEL: z
+    .enum(["fatal", "error", "warn", "info", "debug"])
+    .default("info"),
 });

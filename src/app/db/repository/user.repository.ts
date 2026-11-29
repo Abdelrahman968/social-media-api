@@ -1,7 +1,7 @@
 import User from "@/app/db/Model/user.model.js";
 import BaseRepo from "@/app/db/repository/base.repository.js";
-import type { IUser } from "@/app/types/user.types.js";
-import { AppError } from "@/app/utils/app-error.util.js";
+import type { IUser } from "@/app/common/types/user.types.js";
+import { AppError } from "@/app/common/utils/app-error.util.js";
 
 class UserRepo extends BaseRepo<IUser> {
   constructor() {

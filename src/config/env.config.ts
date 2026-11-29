@@ -43,6 +43,7 @@ const parsedEnv = envSchema.safeParse({
   API_PREFIX: process.env.API_PREFIX,
   MONGO_URI: process.env.MONGO_URI,
   MONGO_DB_NAME: process.env.MONGO_DB_NAME,
+  LOG_LEVEL: process.env.LOG_LEVEL,
 });
 
 if (!parsedEnv.success) {
@@ -60,4 +61,5 @@ export const {
   API_PREFIX,
   MONGO_URI,
   MONGO_DB_NAME,
+  LOG_LEVEL,
 } = parsedEnv.data;

@@ -1,5 +1,5 @@
+import { AppError } from "@/app/common/utils/app-error.util.js";
 import { checkDBConnection } from "@/app/db/mongoose.db.js";
-import { AppError } from "@/app/utils/app-error.util.js";
 
 export const checkConnection = async (): Promise<boolean> => {
   try {

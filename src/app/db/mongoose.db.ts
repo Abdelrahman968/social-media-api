@@ -1,4 +1,4 @@
-import { AppError } from "@/app/utils/app-error.util.js";
+import { AppError } from "@/app/common/utils/app-error.util.js";
 import { MONGO_DB_NAME, MONGO_URI } from "@/config/env.config.js";
 import mongoose from "mongoose";
 

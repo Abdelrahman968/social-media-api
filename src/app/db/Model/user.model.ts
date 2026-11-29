@@ -1,4 +1,4 @@
-import { Gender, Role, type IUser } from "@/app/types/user.types.js";
+import { Gender, Role, type IUser } from "@/app/common/types/user.types.js";
 import mongoose, { Schema } from "mongoose";
 import type { SchemaTypeOptions } from "mongoose";
 

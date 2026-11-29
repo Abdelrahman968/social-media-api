@@ -1,6 +1,6 @@
+import type { CreateUserDTO } from "@/app/common/types/user.types.js";
+import { hash } from "@/app/common/utils/argon/hash.js";
 import userRepository from "@/app/db/repository/user.repository.js";
-import type { CreateUserDTO } from "@/app/types/user.types.js";
-import { hash } from "@/app/utils/argon/hash.js";
 
 export const registerService = async (body: CreateUserDTO) => {
   const { email, username, password } = body;

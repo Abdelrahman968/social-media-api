@@ -7,9 +7,9 @@ import {
   JSON_PAYLOAD_LIMIT,
   TRUSTED_ORIGINS,
 } from "@/config/env.config.js";
-import { responseFormatter } from "@/app/middleware/response/response-formatter.middleware.js";
-import { errorHandlerMiddleware } from "@/app/middleware/error/error-handler.middleware.js";
-import { notFoundMiddleware } from "@/app/middleware/error/not-found.middleware.js";
+import { responseFormatter } from "@/app/common/middleware/response/response-formatter.middleware.js";
+import { errorHandler } from "@/app/common/middleware/error/error.middleware.js";
+import { notFoundMiddleware } from "@/app/common/middleware/error/not-found.middleware.js";
 import moduleRoutes from "@/app/module/index.js";
 
 export const app: Application = express();
@@ -42,5 +42,5 @@ app.get("/", (_req, res) => {
 
 app.use(API_PREFIX, moduleRoutes);
 
-app.use(errorHandlerMiddleware);
+app.use(errorHandler);
 app.use(notFoundMiddleware);
