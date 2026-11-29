@@ -1,6 +1,6 @@
 export interface ApiErrorDetail {
   field?: string;
-  message: string;
+  message?: string;
   code?: string;
   solution?: string;
 }

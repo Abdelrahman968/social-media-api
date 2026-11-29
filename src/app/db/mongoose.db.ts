@@ -1,4 +1,6 @@
-import { AppError } from "@/app/common/utils/app-error.util.js";
+import { ErrorCode, HttpStatus } from "@/app/common/constants/error-codes.js";
+import { AppError } from "@/app/common/errors/app-error.js";
+import { logger } from "@/app/common/utils/logger.js";
 import { MONGO_DB_NAME, MONGO_URI } from "@/config/env.config.js";
 import mongoose from "mongoose";
 
@@ -9,7 +11,20 @@ export const connectDB = async (): Promise<void> => {
     });
 
     if (!mongoose.connection.db) {
-      throw new AppError("Mongo Database connection is not available", 500);
+      throw new AppError(
+        "Error connecting to database",
+        HttpStatus.SERVICE_UNAVAILABLE,
+        ErrorCode.DATABASE_ERROR,
+        [
+          {
+            field: "Mongoose",
+            message: "Mongo Database connection is not available",
+            code: ErrorCode.DATABASE_ERROR,
+            solution: "check your database URI",
+          },
+        ],
+        true,
+      );
     }
 
     await mongoose.connection.db?.command({ ping: 1 });
@@ -35,9 +50,21 @@ export const checkDBConnection = async (): Promise<boolean> => {
 export const disConnectDB = async (): Promise<void> => {
   try {
     await mongoose.disconnect();
-    console.log("Disconnected from MongoDB");
+    logger.info("Disconnected from MongoDB");
   } catch (error) {
-    console.log(error);
-    throw new AppError("Failed to disconnect from database", 500);
+    logger.error(error);
+    throw new AppError(
+      "Error disconnecting from database",
+      HttpStatus.SERVICE_UNAVAILABLE,
+      ErrorCode.DATABASE_ERROR,
+      [
+        {
+          field: "Mongoose",
+          message: "Failed to disconnect from database",
+          code: ErrorCode.DATABASE_ERROR,
+        },
+      ],
+      true,
+    );
   }
 };

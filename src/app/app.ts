@@ -28,18 +28,24 @@ app.use(
     origin: TRUSTED_ORIGINS,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-Request-Id",
+      "Idempotency-Key",
+    ],
   }),
 );
 
 app.use(express.json({ limit: JSON_PAYLOAD_LIMIT }));
 app.use(cookieParser());
 
-app.use(responseFormatter);
-
 app.use(requestIdMiddleware);
 if (NODE_ENV !== "test") {
   app.use(httpLoggerMiddleware);
 }
+
+app.use(responseFormatter);
 
 app.get("/", (_req, res) => {
   res.redirect(API_PREFIX);

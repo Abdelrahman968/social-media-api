@@ -1,4 +1,5 @@
-import { AppError } from "@/app/common/utils/app-error.util.js";
+import { ErrorCode, HttpStatus } from "@/app/common/constants/error-codes.js";
+import { AppError } from "@/app/common/errors/app-error.js";
 import { checkDBConnection } from "@/app/db/mongoose.db.js";
 
 export const checkConnection = async (): Promise<boolean> => {
@@ -8,8 +9,10 @@ export const checkConnection = async (): Promise<boolean> => {
     if (!isConnected) {
       throw new AppError(
         "Failed to connect to database",
-        503,
-        "Check your database connection URI",
+        HttpStatus.SERVICE_UNAVAILABLE,
+        ErrorCode.DATABASE_ERROR,
+        [],
+        true,
       );
     }
 

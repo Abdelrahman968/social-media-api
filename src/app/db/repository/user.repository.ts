@@ -1,7 +1,8 @@
 import User from "@/app/db/Model/user.model.js";
 import BaseRepo from "@/app/db/repository/base.repository.js";
 import type { IUser } from "@/app/common/types/user.types.js";
-import { AppError } from "@/app/common/utils/app-error.util.js";
+import { AppError } from "@/app/common/errors/app-error.js";
+import { ErrorCode, HttpStatus } from "@/app/common/constants/error-codes.js";
 
 class UserRepo extends BaseRepo<IUser> {
   constructor() {
@@ -24,8 +25,14 @@ class UserRepo extends BaseRepo<IUser> {
     if (exists) {
       throw new AppError(
         `${field} has been using by another user`,
-        409,
-        `Please try another ${field}`,
+        HttpStatus.CONFLICT,
+        ErrorCode.EMAIL_USERNAME_TAKEN,
+        [
+          {
+            solution: `Please try another ${field}`,
+          },
+        ],
+        true,
       );
     }
   }
@@ -43,8 +50,14 @@ class UserRepo extends BaseRepo<IUser> {
     if (exists) {
       throw new AppError(
         `${field} has been using by another user`,
-        409,
-        `Please try another ${field}`,
+        HttpStatus.CONFLICT,
+        ErrorCode.EMAIL_USERNAME_TAKEN,
+        [
+          {
+            solution: `Please try another ${field}`,
+          },
+        ],
+        true,
       );
     }
   }
