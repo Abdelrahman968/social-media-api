@@ -15,7 +15,7 @@ import moduleRoutes from "@/app/module/index.js";
 import {
   httpLoggerMiddleware,
   requestIdMiddleware,
-} from "@/app/common/middleware/request-logger.middleware.js";
+} from "@/app/common/middleware/log/request-logger.middleware.js";
 
 export const app: Application = express();
 
