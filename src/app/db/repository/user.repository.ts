@@ -61,6 +61,16 @@ class UserRepo extends BaseRepo<IUser> {
       );
     }
   }
+
+  async findByEmailOrUsername(identifier: string) {
+    const field = identifier.includes("@") ? "email" : "username";
+
+    return this.model
+      .findOne({
+        [field]: identifier.trim().toLowerCase(),
+      })
+      .select("password");
+  }
 }
 
 export default new UserRepo();

@@ -81,10 +81,7 @@ export const getTokenExpiration = (token: string) => {
   const payload = jwt.decode(token);
 
   if (!payload || typeof payload !== "object" || !payload.exp) {
-    throw new UnauthorizedError(
-      "Invalid Token",
-      ErrorCode.AUTH_TOKEN_INVALID,
-    );
+    throw new UnauthorizedError("Invalid Token", ErrorCode.AUTH_TOKEN_INVALID);
   }
 
   return new Date(payload.exp * 1000);

@@ -44,3 +44,11 @@ export const ageValidation = z
 export const genderValidation = z
   .enum(Object.values(Gender))
   .default(Gender.NOT_SPECIFIED);
+
+export const rememberMeValidation = z.boolean().default(false);
+
+export const identifierValidation = z
+  .string()
+  .trim()
+  .min(1, "Username or email is required")
+  .max(254);
