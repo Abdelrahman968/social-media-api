@@ -79,6 +79,16 @@ const userSchema = new Schema<IUser>(
         };
       },
     },
+    toObject: {
+      transform: (_doc, ret) => {
+        const { _id, __v, password, ...user } = ret;
+
+        return {
+          id: _id.toString(),
+          ...user,
+        };
+      },
+    },
   },
 );
 
