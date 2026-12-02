@@ -38,8 +38,6 @@ export const generateRefreshToken = (
   return jwt.sign(
     {
       sub: user.id,
-      role: user.role,
-      isActive: user.isActive,
       type: "refresh",
     },
     JWT_REFRESH_SECRET,
@@ -84,7 +82,7 @@ export const getTokenExpiration = (token: string) => {
 
   if (!payload || typeof payload !== "object" || !payload.exp) {
     throw new UnauthorizedError(
-      "Invalid refresh token",
+      "Invalid Token",
       ErrorCode.AUTH_TOKEN_INVALID,
     );
   }
