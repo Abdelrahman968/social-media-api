@@ -5,6 +5,7 @@ import {
   userRegisterSchema,
 } from "@/app/module/auth/auth.zod.js";
 import { validateBody } from "@/app/common/middleware/zod/validate.middleware.js";
+import { authenticate } from "@/app/common/middleware/security/authenticate.middleware.js";
 
 const authRouter = Router();
 
@@ -19,5 +20,7 @@ authRouter.post(
   validateBody(userLoginSchema),
   authController.loginController,
 );
+
+authRouter.post("/logout", authenticate, authController.logoutController);
 
 export default authRouter;

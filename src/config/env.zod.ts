@@ -56,4 +56,6 @@ export const envSchema = z.object({
   JWT_REFRESH_COOKIE_NAME: z.string().default("refreshToken"),
   ISSUER_NAME: z.string().default("social-media-api"),
   AUDIENCE_NAME: z.string().default("social-media-clients"),
+
+  REDIS_URI: z.string().default("redis://localhost:6379"),
 });

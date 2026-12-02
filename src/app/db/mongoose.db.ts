@@ -28,9 +28,9 @@ export const connectDB = async (): Promise<void> => {
     }
 
     await mongoose.connection.db?.command({ ping: 1 });
-    console.log("Connected to MongoDB");
+    logger.info("Connected to MongoDB");
   } catch (error) {
-    console.error("Failed to connect to database" + error);
+    logger.error("Failed to connect to database" + error);
     throw new AppError("Failed to connect to database", 500);
   }
 };

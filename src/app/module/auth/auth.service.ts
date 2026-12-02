@@ -7,6 +7,7 @@ import {
 } from "@/app/common/utils/jwt.js";
 import { AppError, UnauthorizedError } from "@/app/common/errors/app-error.js";
 import { ErrorCode, HttpStatus } from "@/app/common/constants/error-codes.js";
+import { redisRevokeToken } from "@/app/common/utils/redis.js";
 
 export const registerService = async (body: userRegister) => {
   const { email, username, password, rememberMe } = body;
@@ -83,4 +84,14 @@ export const loginService = async (body: userLogin) => {
     user,
     accessToken,
   };
+};
+
+export const logoutService = async ({
+  jti,
+  exp,
+}: {
+  jti: string;
+  exp: number;
+}): Promise<void> => {
+  await redisRevokeToken(jti, exp);
 };

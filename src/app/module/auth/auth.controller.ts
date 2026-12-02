@@ -1,7 +1,11 @@
 import { HttpStatus } from "@/app/common/constants/error-codes.js";
-import { setRefreshTokenCookie } from "@/app/common/utils/cookie.js";
+import {
+  clearRefreshTokenCookie,
+  setRefreshTokenCookie,
+} from "@/app/common/utils/cookie.js";
 import {
   loginService,
+  logoutService,
   registerService,
 } from "@/app/module/auth/auth.service.js";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
@@ -60,6 +64,29 @@ export const loginController: RequestHandler = async (
       message: "Login successfully",
       user: user,
       accessToken,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const logoutController: RequestHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    if (req.user) {
+      await logoutService({
+        jti: req.user.jti,
+        exp: req.user.exp,
+      });
+    }
+
+    clearRefreshTokenCookie(res);
+
+    res.status(HttpStatus.OK).json({
+      message: "Logout successfully",
     });
   } catch (error) {
     next(error);

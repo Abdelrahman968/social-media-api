@@ -53,6 +53,7 @@ const parsedEnv = envSchema.safeParse({
   JWT_REFRESH_COOKIE_NAME: process.env.JWT_REFRESH_COOKIE_NAME,
   ISSUER_NAME: process.env.ISSUER_NAME,
   AUDIENCE_NAME: process.env.AUDIENCE_NAME,
+  REDIS_URI: process.env.REDIS_URI,
 });
 
 if (!parsedEnv.success) {
@@ -78,4 +79,5 @@ export const {
   JWT_REFRESH_COOKIE_NAME,
   ISSUER_NAME,
   AUDIENCE_NAME,
+  REDIS_URI,
 } = parsedEnv.data;

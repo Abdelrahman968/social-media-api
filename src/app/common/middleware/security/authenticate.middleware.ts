@@ -1,5 +1,6 @@
 import { ErrorCode, HttpStatus } from "@/app/common/constants/error-codes.js";
 import { AppError } from "@/app/common/errors/app-error.js";
+import { redisIsTokenRevoked } from "@/app/common/utils/redis.js";
 import {
   AUDIENCE_NAME,
   ISSUER_NAME,
@@ -10,7 +11,7 @@ import jwt from "jsonwebtoken";
 
 export const authenticate = async (
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction,
 ): Promise<void> => {
   try {
@@ -34,21 +35,6 @@ export const authenticate = async (
       );
     }
 
-    const decoded = jwt.decode(token);
-
-    if (
-      !decoded ||
-      typeof decoded !== "object" ||
-      decoded.type !== "access" ||
-      !decoded.role
-    ) {
-      throw new AppError(
-        "Invalid access token",
-        HttpStatus.UNAUTHORIZED,
-        ErrorCode.AUTH_UNAUTHORIZED,
-      );
-    }
-
     const payload = jwt.verify(token, JWT_ACCESS_SECRET, {
       issuer: ISSUER_NAME,
       audience: AUDIENCE_NAME,
@@ -63,6 +49,16 @@ export const authenticate = async (
     ) {
       throw new AppError(
         "Invalid access token",
+        HttpStatus.UNAUTHORIZED,
+        ErrorCode.AUTH_UNAUTHORIZED,
+      );
+    }
+
+    const isRevoked = await redisIsTokenRevoked(payload.jti);
+
+    if (isRevoked) {
+      throw new AppError(
+        "Access token has been revoked",
         HttpStatus.UNAUTHORIZED,
         ErrorCode.AUTH_UNAUTHORIZED,
       );
