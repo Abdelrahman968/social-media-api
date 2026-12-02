@@ -62,14 +62,35 @@ class UserRepo extends BaseRepo<IUser> {
     }
   }
 
-  async findByEmailOrUsername(identifier: string) {
+  async findByEmailOrUsername(identifier: string, password: boolean = false) {
     const field = identifier.includes("@") ? "email" : "username";
+
+    if (password) {
+      return this.model
+        .findOne({
+          [field]: identifier.trim().toLowerCase(),
+        })
+        .select("password");
+    }
 
     return this.model
       .findOne({
         [field]: identifier.trim().toLowerCase(),
       })
-      .select("password");
+      .select("-password");
+  }
+
+  async incrementTokenVersion(userId: string, expectedVersion?: number) {
+    const filter =
+      expectedVersion === undefined
+        ? { _id: userId }
+        : { _id: userId, tokenVersion: expectedVersion };
+
+    return this.model.findOneAndUpdate(
+      filter,
+      { $inc: { tokenVersion: 1 } },
+      { new: true },
+    );
   }
 }
 

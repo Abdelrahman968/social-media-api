@@ -21,4 +21,5 @@ export interface IUser {
   gender: Gender;
   role: Role;
   isActive: boolean;
+  tokenVersion: number;
 }

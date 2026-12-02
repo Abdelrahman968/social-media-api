@@ -4,8 +4,13 @@ import { hash, verifyHash } from "@/app/common/utils/argon/hash.js";
 import {
   generateAccessToken,
   generateRefreshToken,
+  verifyRefreshToken,
 } from "@/app/common/utils/jwt.js";
-import { AppError, UnauthorizedError } from "@/app/common/errors/app-error.js";
+import {
+  AppError,
+  NotFoundError,
+  UnauthorizedError,
+} from "@/app/common/errors/app-error.js";
 import { ErrorCode, HttpStatus } from "@/app/common/constants/error-codes.js";
 import { redisRevokeToken } from "@/app/common/utils/redis.js";
 
@@ -51,7 +56,7 @@ export const loginService = async (body: userLogin) => {
     );
   }
 
-  const user = await userRepository.findByEmailOrUsername(identifier);
+  const user = await userRepository.findByEmailOrUsername(identifier, true);
 
   if (!user) {
     throw new UnauthorizedError(
@@ -69,19 +74,25 @@ export const loginService = async (body: userLogin) => {
     );
   }
 
-  const accessToken = generateAccessToken(user);
+  const updatedTokenUser = await userRepository.incrementTokenVersion(user.id);
+
+  if (!updatedTokenUser) {
+    throw new NotFoundError();
+  }
+
+  const accessToken = generateAccessToken(updatedTokenUser);
 
   if (rememberMe) {
-    const refreshToken = generateRefreshToken(user);
+    const refreshToken = generateRefreshToken(updatedTokenUser);
     return {
-      user,
+      user: updatedTokenUser,
       accessToken,
       refreshToken,
     };
   }
 
   return {
-    user,
+    user: updatedTokenUser,
     accessToken,
   };
 };
@@ -89,9 +100,64 @@ export const loginService = async (body: userLogin) => {
 export const logoutService = async ({
   jti,
   exp,
+  userId,
 }: {
   jti: string;
   exp: number;
+  userId: string;
 }): Promise<void> => {
   await redisRevokeToken(jti, exp);
+  const updatedUser = await userRepository.incrementTokenVersion(userId);
+
+  if (!updatedUser) {
+    throw new NotFoundError();
+  }
+};
+
+export const refreshTokenService = async (token: string) => {
+  const payload = await verifyRefreshToken(token);
+
+  if (!payload) {
+    throw new UnauthorizedError(
+      "Invalid refresh token",
+      ErrorCode.AUTH_TOKEN_INVALID,
+    );
+  }
+
+  const user = await userRepository.findById(payload.sub as string);
+
+  if (!user) {
+    throw new UnauthorizedError(
+      "Invalid refresh token",
+      ErrorCode.AUTH_TOKEN_INVALID,
+    );
+  }
+
+  if (payload.tokenVersion !== user.tokenVersion) {
+    throw new UnauthorizedError(
+      "Refresh token has been revoked",
+      ErrorCode.AUTH_TOKEN_INVALID,
+    );
+  }
+
+  const updatedTokenUser = await userRepository.incrementTokenVersion(
+    user.id,
+    payload.tokenVersion,
+  );
+
+  if (!updatedTokenUser) {
+    throw new UnauthorizedError(
+      "Refresh token has already been used",
+      ErrorCode.AUTH_TOKEN_INVALID,
+    );
+  }
+
+  const accessToken = generateAccessToken(updatedTokenUser);
+  const refreshToken = generateRefreshToken(updatedTokenUser);
+
+  return {
+    accessToken,
+    refreshToken,
+    user: updatedTokenUser,
+  };
 };

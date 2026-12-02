@@ -22,5 +22,10 @@ authRouter.post(
 );
 
 authRouter.post("/logout", authenticate, authController.logoutController);
+authRouter.post(
+  "/refresh-token",
+  authenticate,
+  authController.refreshTokenController,
+);
 
 export default authRouter;

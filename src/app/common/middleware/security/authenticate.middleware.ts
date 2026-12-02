@@ -1,6 +1,7 @@
 import { ErrorCode, HttpStatus } from "@/app/common/constants/error-codes.js";
-import { AppError } from "@/app/common/errors/app-error.js";
+import { AppError, UnauthorizedError } from "@/app/common/errors/app-error.js";
 import { redisIsTokenRevoked } from "@/app/common/utils/redis.js";
+import userRepository from "@/app/db/repository/user.repository.js";
 import {
   AUDIENCE_NAME,
   ISSUER_NAME,
@@ -51,6 +52,15 @@ export const authenticate = async (
         "Invalid access token",
         HttpStatus.UNAUTHORIZED,
         ErrorCode.AUTH_UNAUTHORIZED,
+      );
+    }
+
+    const user = await userRepository.findById(payload.sub);
+
+    if (!user || user.tokenVersion !== payload.tokenVersion) {
+      throw new UnauthorizedError(
+        "Token has been revoked",
+        ErrorCode.AUTH_TOKEN_INVALID,
       );
     }
 

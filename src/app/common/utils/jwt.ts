@@ -20,6 +20,7 @@ export const generateAccessToken = (
       sub: user.id,
       role: user.role,
       isActive: user.isActive,
+      tokenVersion: user.tokenVersion,
       type: "access",
     },
     JWT_ACCESS_SECRET,
@@ -38,6 +39,7 @@ export const generateRefreshToken = (
   return jwt.sign(
     {
       sub: user.id,
+      tokenVersion: user.tokenVersion,
       type: "refresh",
     },
     JWT_REFRESH_SECRET,
