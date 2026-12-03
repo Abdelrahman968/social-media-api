@@ -58,4 +58,20 @@ export const envSchema = z.object({
   AUDIENCE_NAME: z.string().default("social-media-clients"),
 
   REDIS_URI: z.string().default("redis://localhost:6379"),
+
+  // App & Client
+  APP_NAME: z.string().default("Social Media App"),
+  CLIENT_URL: z.string().optional(),
+
+  // Email (SMTP)
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().optional(),
+
+  // Google OAuth 2.0
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_CALLBACK_URL: z.string().optional(),
 });

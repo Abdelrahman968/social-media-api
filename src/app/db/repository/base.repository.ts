@@ -24,7 +24,7 @@ export default class BaseRepo<T> {
     return this.model.findOne(filter);
   }
 
-  updateById(id: string, data: Partial<T>) {
+  updateById(id: string, data?: Partial<T>) {
     return this.model.findByIdAndUpdate(id, data, {
       new: true,
       runValidators: true,

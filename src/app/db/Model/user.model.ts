@@ -1,4 +1,9 @@
-import { Gender, Role, type IUser } from "@/app/common/types/user.types.js";
+import {
+  AuthProvider,
+  Gender,
+  Role,
+  type IUser,
+} from "@/app/common/types/user.types.js";
 import mongoose, { Schema } from "mongoose";
 import type { SchemaTypeOptions } from "mongoose";
 
@@ -35,19 +40,21 @@ const userSchema = new Schema<IUser>(
 
     password: {
       type: String,
-      required: true,
+      required: function (this: IUser) {
+        return this.authProvider === AuthProvider.LOCAL;
+      },
       select: false,
     },
 
     phone: {
       type: String,
-      required: true,
+      required: false,
     },
 
     age: {
       type: Number,
-      required: true,
-      min: [18, "Minimum age is 18 years old"],
+      required: false,
+      min: [13, "Minimum age is 13 years old"],
     },
 
     gender: {
@@ -66,6 +73,58 @@ const userSchema = new Schema<IUser>(
       type: Boolean,
       default: true,
     },
+
+    isEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    authProvider: {
+      type: String,
+      enum: Object.values(AuthProvider),
+      default: AuthProvider.LOCAL,
+    },
+
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+
+    bio: {
+      type: String,
+      maxlength: [300, "Bio must be at most 300 characters"],
+      trim: true,
+      default: "",
+    },
+
+    avatar: {
+      type: String,
+      default: "",
+    },
+
+    coverImage: {
+      type: String,
+      default: "",
+    },
+
+    isPrivate: {
+      type: Boolean,
+      default: false,
+    },
+
+    followersCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    followingCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     tokenVersion: {
       type: Number,
       default: 0,

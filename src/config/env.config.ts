@@ -54,6 +54,16 @@ const parsedEnv = envSchema.safeParse({
   ISSUER_NAME: process.env.ISSUER_NAME,
   AUDIENCE_NAME: process.env.AUDIENCE_NAME,
   REDIS_URI: process.env.REDIS_URI,
+  APP_NAME: process.env.APP_NAME,
+  CLIENT_URL: process.env.CLIENT_URL,
+  SMTP_HOST: process.env.SMTP_HOST,
+  SMTP_PORT: process.env.SMTP_PORT,
+  SMTP_USER: process.env.SMTP_USER,
+  SMTP_PASS: process.env.SMTP_PASS,
+  SMTP_FROM: process.env.SMTP_FROM,
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+  GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL,
 });
 
 if (!parsedEnv.success) {
@@ -80,4 +90,14 @@ export const {
   ISSUER_NAME,
   AUDIENCE_NAME,
   REDIS_URI,
+  APP_NAME,
+  CLIENT_URL,
+  SMTP_HOST,
+  SMTP_PORT,
+  SMTP_USER,
+  SMTP_PASS,
+  SMTP_FROM,
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
+  GOOGLE_CALLBACK_URL,
 } = parsedEnv.data;

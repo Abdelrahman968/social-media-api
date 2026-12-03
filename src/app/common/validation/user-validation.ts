@@ -52,3 +52,8 @@ export const identifierValidation = z
   .trim()
   .min(1, "Username or email is required")
   .max(254);
+
+export const otpValidation = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, "OTP must be a 6-digit code");
