@@ -9,4 +9,5 @@ export interface IComment {
   content: string;
   user: Types.ObjectId | string;
   post: Types.ObjectId | string;
+  parent?: Types.ObjectId | string | null;
 }

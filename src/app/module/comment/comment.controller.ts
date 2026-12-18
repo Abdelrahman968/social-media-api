@@ -33,10 +33,11 @@ export const getPostCommentsController: RequestHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const comments = await getPostCommentsService(
+    const result = await getPostCommentsService(
       res.locals.validatedParams.postId,
+      res.locals.validatedQuery,
     );
-    res.status(HttpStatus.OK).json({ comments });
+    res.status(HttpStatus.OK).json(result);
   } catch (error) {
     next(error);
   }

@@ -2,6 +2,7 @@ import { authenticate } from "@/app/common/middleware/security/authenticate.midd
 import {
   validateBody,
   validateParams,
+  validateQuery,
 } from "@/app/common/middleware/zod/validate.middleware.js";
 import * as postController from "@/app/module/post/post.controller.js";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/app/module/post/post.zod.js";
 import * as commentController from "@/app/module/comment/comment.controller.js";
 import {
+  commentsQuerySchema,
   createCommentSchema,
   postIdParamSchema as commentPostIdParamSchema,
 } from "@/app/module/comment/comment.zod.js";
@@ -56,6 +58,7 @@ postRouter.get(
   "/:postId/comments",
   authenticate,
   validateParams(commentPostIdParamSchema),
+  validateQuery(commentsQuerySchema),
   commentController.getPostCommentsController,
 );
 

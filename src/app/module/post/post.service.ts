@@ -4,7 +4,9 @@ import {
   NotFoundError,
 } from "@/app/common/errors/app-error.js";
 import commentRepository from "@/app/db/repository/comment.repository.js";
+import notificationRepository from "@/app/db/repository/notification.repository.js";
 import postRepository from "@/app/db/repository/post.repository.js";
+import { withTransaction } from "@/app/db/transaction.js";
 import type {
   CreatePostInput,
   UpdatePostInput,
@@ -50,8 +52,20 @@ export const deletePostService = async (
   userId: string,
   postId: string,
 ): Promise<void> => {
-  const post = await findPostOrFail(postId);
-  assertPostOwner(post.user, userId);
-  await postRepository.deleteById(postId);
-  await commentRepository.deleteByPostId(postId);
+  await withTransaction(async (session) => {
+    const post = await postRepository.findById(postId, session);
+    if (!post) {
+      throw new NotFoundError("Post not found", ErrorCode.POST_NOT_FOUND);
+    }
+    assertPostOwner(post.user, userId);
+
+    const commentIds = await commentRepository.findIdsByPostId(
+      postId,
+      session,
+    );
+
+    await postRepository.deleteById(postId, session);
+    await commentRepository.deleteByPostId(postId, session);
+    await notificationRepository.deleteByTargets(commentIds, session);
+  });
 };

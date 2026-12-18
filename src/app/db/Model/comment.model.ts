@@ -21,6 +21,12 @@ const commentSchema = new Schema<IComment>(
       required: true,
       index: true,
     },
+    parent: {
+      type: Schema.Types.ObjectId,
+      ref: "Comment",
+      default: null,
+      index: true,
+    },
   },
   {
     timestamps: true,
@@ -39,7 +45,8 @@ const commentSchema = new Schema<IComment>(
   },
 );
 
-commentSchema.index({ post: 1, createdAt: -1 });
+commentSchema.index({ post: 1, parent: 1, createdAt: -1 });
+commentSchema.index({ parent: 1, createdAt: 1 });
 
 const Comment = mongoose.model<IComment>("Comment", commentSchema);
 
