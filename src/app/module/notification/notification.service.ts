@@ -1,9 +1,23 @@
 import { ErrorCode } from "@/app/common/constants/error-codes.js";
 import { NotFoundError } from "@/app/common/errors/app-error.js";
-import type { NotificationType } from "@/app/common/types/notification.types.js";
+import {
+  NotificationType,
+  type INotification,
+} from "@/app/common/types/notification.types.js";
+import { logger } from "@/app/common/utils/logger.js";
+import deviceTokenRepository from "@/app/db/repository/device-token.repository.js";
 import notificationRepository from "@/app/db/repository/notification.repository.js";
 import type { NotificationsQuery } from "@/app/module/notification/notification.zod.js";
-import type { ClientSession } from "mongoose";
+import { firebaseService } from "@/app/service/firebase/firebase.service.js";
+import type { ClientSession, HydratedDocument } from "mongoose";
+
+type NotificationForPush = Pick<
+  INotification,
+  "recipient" | "sender" | "type" | "target"
+> & {
+  id?: string;
+  _id?: unknown;
+};
 
 export const createNotificationService = async (
   {
@@ -18,12 +32,12 @@ export const createNotificationService = async (
     targetId: string;
   },
   session?: ClientSession | null,
-): Promise<void> => {
+): Promise<HydratedDocument<INotification> | null> => {
   if (recipientId === senderId) {
-    return;
+    return null;
   }
 
-  await notificationRepository.create(
+  return notificationRepository.create(
     {
       recipient: recipientId,
       sender: senderId,
@@ -33,6 +47,65 @@ export const createNotificationService = async (
     },
     session,
   );
+};
+
+export const deliverNotificationPushService = async (
+  notification: NotificationForPush | null,
+): Promise<void> => {
+  if (!notification) {
+    return;
+  }
+
+  try {
+    const rawId = notification.id ?? notification._id;
+    const notificationId =
+      typeof rawId === "string"
+        ? rawId
+        : rawId && typeof rawId === "object"
+          ? String(rawId)
+          : undefined;
+
+    if (!notificationId) {
+      return;
+    }
+
+    const recipientId = notification.recipient.toString();
+    const senderId = notification.sender.toString();
+    const targetId = notification.target.toString();
+
+    if (recipientId === senderId) {
+      return;
+    }
+
+    const tokens = await deviceTokenRepository.findTokensByUser(recipientId);
+    if (tokens.length === 0) {
+      return;
+    }
+
+    const isReply = notification.type === NotificationType.REPLY;
+    const result = await firebaseService.sendMulticast({
+      tokens,
+      title: isReply ? "New reply" : "New comment",
+      body: isReply
+        ? "Someone replied to your comment."
+        : "Someone commented on your post.",
+      data: {
+        notificationId,
+        senderId,
+        type: notification.type,
+        targetId,
+      },
+    });
+
+    if (result && result.invalidTokens.length > 0) {
+      await deviceTokenRepository.deleteByTokens(result.invalidTokens);
+    }
+  } catch (error) {
+    logger.error(
+      { err: error },
+      "Failed to deliver push notification; in-app notification was preserved",
+    );
+  }
 };
 
 export const getNotificationsService = async (

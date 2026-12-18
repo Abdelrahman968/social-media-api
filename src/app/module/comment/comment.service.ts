@@ -4,7 +4,10 @@ import {
   ForbiddenError,
   NotFoundError,
 } from "@/app/common/errors/app-error.js";
-import { NotificationType } from "@/app/common/types/notification.types.js";
+import {
+  NotificationType,
+  type INotification,
+} from "@/app/common/types/notification.types.js";
 import commentRepository from "@/app/db/repository/comment.repository.js";
 import notificationRepository from "@/app/db/repository/notification.repository.js";
 import postRepository from "@/app/db/repository/post.repository.js";
@@ -14,8 +17,15 @@ import type {
   CreateCommentInput,
   UpdateCommentInput,
 } from "@/app/module/comment/comment.zod.js";
-import { createNotificationService } from "@/app/module/notification/notification.service.js";
-import type { ClientSession, Types } from "mongoose";
+import {
+  createNotificationService,
+  deliverNotificationPushService,
+} from "@/app/module/notification/notification.service.js";
+import type {
+  ClientSession,
+  HydratedDocument,
+  Types,
+} from "mongoose";
 
 const findPostOrFail = async (
   postId: string,
@@ -46,8 +56,10 @@ export const createCommentService = async (
   userId: string,
   postId: string,
   body: CreateCommentInput,
-) =>
-  withTransaction(async (session) => {
+) => {
+  let notificationToDeliver: HydratedDocument<INotification> | null = null;
+
+  const comment = await withTransaction(async (session) => {
     const post = await findPostOrFail(postId, session);
     const parentComment = body.parentId
       ? await findCommentOrFail(body.parentId, session)
@@ -79,7 +91,7 @@ export const createCommentService = async (
       }
     }
 
-    const comment = await commentRepository.create(
+    const createdComment = await commentRepository.create(
       {
         content: body.content,
         user: userId,
@@ -89,9 +101,10 @@ export const createCommentService = async (
       session,
     );
 
+    let notification: HydratedDocument<INotification> | null = null;
     let notificationCreated = false;
     try {
-      await createNotificationService(
+      notification = await createNotificationService(
         {
           recipientId: parentComment
             ? parentComment.user.toString()
@@ -100,11 +113,11 @@ export const createCommentService = async (
           type: parentComment
             ? NotificationType.REPLY
             : NotificationType.COMMENT,
-          targetId: comment.id,
+          targetId: createdComment.id,
         },
         session,
       );
-      notificationCreated = true;
+      notificationCreated = notification !== null;
 
       if (!session && parentComment) {
         const parentStillExists = await commentRepository.existsMainComment(
@@ -119,17 +132,24 @@ export const createCommentService = async (
         }
       }
     } catch (error) {
+      notification = null;
       if (!session) {
         if (notificationCreated) {
-          await notificationRepository.deleteByTargets([comment.id]);
+          await notificationRepository.deleteByTargets([createdComment.id]);
         }
-        await commentRepository.deleteById(comment.id);
+        await commentRepository.deleteById(createdComment.id);
       }
       throw error;
     }
 
-    return comment;
+    notificationToDeliver = notification;
+    return createdComment;
   });
+
+  await deliverNotificationPushService(notificationToDeliver);
+
+  return comment;
+};
 
 export const getPostCommentsService = async (
   postId: string,

@@ -14,3 +14,14 @@ export const notificationsQuerySchema = z.object({
 });
 
 export type NotificationsQuery = z.output<typeof notificationsQuerySchema>;
+
+export const deviceTokenBodySchema = z.object({
+  token: z
+    .string()
+    .trim()
+    .min(1, "Device token is required")
+    .max(4096, "Device token is too long")
+    .regex(/^\S+$/, "Device token must not contain whitespace"),
+});
+
+export type DeviceTokenInput = z.output<typeof deviceTokenBodySchema>;

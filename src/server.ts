@@ -2,12 +2,14 @@ import { app } from "@/app/app.js";
 import { logger } from "@/app/common/utils/logger.js";
 import { connectDB, disConnectDB } from "@/app/db/mongoose.db.js";
 import { connectRedis, disconnectRedis } from "@/app/db/redis.client.js";
+import { firebaseService } from "@/app/service/firebase/firebase.service.js";
 import { PORT } from "@/config/env.config.js";
 
 const startServer = async (): Promise<void> => {
   try {
     await connectRedis();
     await connectDB();
+    firebaseService.initialize();
 
     const server = app.listen(PORT, () => {
       logger.info(`Express Server is running on http://localhost:${PORT}`);

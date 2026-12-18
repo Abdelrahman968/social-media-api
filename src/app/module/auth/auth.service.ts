@@ -26,6 +26,7 @@ import {
 } from "@/app/common/utils/redis.js";
 import User from "@/app/db/Model/user.model.js";
 import userRepository from "@/app/db/repository/user.repository.js";
+import { removeAllDeviceTokensService } from "@/app/module/notification/device-token.service.js";
 import type {
   changePasswordInput,
   forgotPasswordInput,
@@ -298,6 +299,8 @@ export const logoutService = async ({
   if (!updatedUser) {
     throw new NotFoundError();
   }
+
+  await removeAllDeviceTokensService(userId);
 };
 
 export const refreshTokenService = async (token: string) => {

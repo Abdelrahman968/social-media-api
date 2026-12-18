@@ -9,6 +9,7 @@ import { FollowStatus, Role } from "@/app/common/types/user.types.js";
 import { redisRevokeToken } from "@/app/common/utils/redis.js";
 import followRepository from "@/app/db/repository/follow.repository.js";
 import userRepository from "@/app/db/repository/user.repository.js";
+import { removeAllDeviceTokensService } from "@/app/module/notification/device-token.service.js";
 import type {
   PaginationQuery,
   SearchUsersQuery,
@@ -153,6 +154,7 @@ export const deactivateAccountService = async (
   await findActiveUserOrFail(userId);
   await userRepository.updateById(userId, { isActive: false });
   await userRepository.incrementTokenVersion(userId);
+  await removeAllDeviceTokensService(userId);
   await redisRevokeToken(jti, exp);
 };
 
